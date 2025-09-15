@@ -1,11 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import AdminHeader from '../Components/AdminHeader';
-import {Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper, Box, Typography, Modal} from '@mui/material';
+import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper, Box, Typography, Modal } from '@mui/material';
 import Pagination from '@mui/material/Pagination';
 import Stack from '@mui/material/Stack';
 import AdminFooter from '../Components/AdminFooter';
-import { GetPendingsAPI } from '../../Services/allAPIs';
+import { AdminApprovalpickupsAPI, getActiveAgentsAPI, GetPendingsAPI } from '../../Services/allAPIs';
+import Swal from 'sweetalert2';
+import { ToastContainer, toast } from 'react-toastify';
 
+//modal
 const style = {
   position: 'absolute',
   top: '50%',
@@ -20,33 +23,34 @@ const style = {
 
 function AdminApprovals() {
 
-  // Modal
-  const [open, setOpen] = useState(false)
-  const handleOpen = (address, wasteType) => {
-    setOpen(true)
-    setAddress(address)
-    setWasteType(wasteType)
-  }
-  const handleClose = () => setOpen(false)
+  const [open, setOpen] = useState(false);
+  const [selectedId, setSelectedId] = useState(null);
+  const [address, setAddress] = useState('');
+  const [wasteType, setWasteType] = useState('');
+  const [selectAgent, setSelectAgent] = useState('');
+  const [requests, setRequests] = useState([]);
+  const [agents, setAgents] = useState([])
 
-  // Store state values
-  const [address, setAddress] = useState("")
-  const [wasteType, setWasteType] = useState("")
-  const [username, setUsername] = useState("")
-  const [date, setDate] = useState("")
-  const [phone, setPhone] = useState("")
-  const [requests, setRequests] = useState([])
-
-  // Pagination
+  //pagination
   const [page, setPage] = useState(1);
   const limit = 6;
+
+  const handleOpen = (id, address, wasteType) => {
+    setSelectedId(id);
+    setAddress(address);
+    setWasteType(wasteType);
+    setSelectAgent('');
+    setOpen(true);
+  };
+  const handleClose = () => setOpen(false);
+
 
   const handleChange = (event, value) => {
     setPage(value);
   }
-
-  const totalPages = Math.ceil(requests.length / limit);
-  const Pages = requests.slice((page - 1) * limit, page * limit)
+  const NewRequests = requests.filter(req => req.username && req.address && req.phone && req.date && req.wasteType)
+  const totalPages = Math.ceil(NewRequests.length / limit);
+  const Pages = NewRequests.slice((page - 1) * limit, page * limit)
 
   const getPendingPickups = async () => {
     try {
@@ -62,12 +66,81 @@ function AdminApprovals() {
         setRequests(result.data)
       }
     } catch (error) {
-      res.status(500).json(error)
+      toast.error("Failed to get pending requests")
     }
   }
 
+  const handleApproval = async (id) => {
+
+    if (!selectAgent) {
+      toast.error('Please select an agent before approval', {
+        position: "top-right",
+        autoClose: 5000,
+        hideProgressBar: false,
+        closeOnClick: false,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "light",
+      })
+    } else {
+      try {
+        const token = sessionStorage.getItem('token');
+        const reqheaders = {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          }
+        }
+
+        const result = await AdminApprovalpickupsAPI(id, { agent: selectAgent }, reqheaders);
+        console.log(result);
+
+        if (result.status == 200) {
+          Swal.fire({
+            icon: 'success',
+            title: 'Success',
+            text: 'Request successfully approved!',
+            timer: 2000,
+            showConfirmButton: true,
+          });
+          getPendingPickups();
+          setOpen(false);
+        } else {
+          Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'Approval failed',
+          });
+        }
+      } catch (error) {
+        Swal.fire({
+          icon: 'error',
+          title: 'Error',
+          text: 'Something went wrong',
+        });
+      }
+    }
+  };
+
+  const getActiveAgents = async () => {
+    try {
+      const token = sessionStorage.getItem('token');
+      const reqheaders = {
+        headers: { Authorization: `Bearer ${token}` }
+      };
+      const result = await getActiveAgentsAPI(reqheaders);
+      if (result.status === 200) {
+        setAgents(result.data)
+      }
+    } catch (error) {
+      console.error( error);
+    }
+  };
+
   useEffect(() => {
     getPendingPickups()
+    getActiveAgents()
   }, [])
 
   return (
@@ -82,16 +155,13 @@ function AdminApprovals() {
           <form className="flex flex-col gap-3">
             <input type="text" placeholder="Address" className="border rounded px-3 py-1 focus:outline-green-600" value={address} onChange={(e) => setAddress(e.target.value)} />
             <input type="text" placeholder="Waste Type" className="border rounded px-3 py-1 focus:outline-green-600" value={wasteType} onChange={(e) => setWasteType(e.target.value)} />
-            <select className="border rounded px-3 py-1 text-gray-700">
-              <option>Select Agent</option>
-              <option>Ajayan</option>
-              <option>Deepu</option>
-              <option>Shantha</option>
-              <option>Sudeep</option>
+            <select className="border rounded px-3 py-1 text-gray-700" onChange={(e) => setSelectAgent(e.target.value)} value={selectAgent}>
+              <option value="">Select Agent</option>
+              {agents.map((agent) => (<option key={agent._id} value={agent._id}>{agent.name} </option>))}
             </select>
             <div className="flex gap-3 mt-2">
-              <button className="flex-1 bg-green-600 text-white rounded py-1 hover:bg-green-700">Approve</button>
-              <button className="flex-1 bg-red-600 text-white rounded py-1 hover:bg-red-700">Reject</button>
+              <button type="button" className="flex-1 bg-green-600 text-white rounded py-1 hover:bg-green-700" onClick={() => handleApproval(selectedId)}>Approve</button>
+              <button type="button" className="flex-1 bg-red-600 text-white rounded py-1 hover:bg-red-700">Reject</button>
             </div>
           </form>
         </Box>
@@ -108,12 +178,13 @@ function AdminApprovals() {
           <TableHead className="bg-green-100">
             <TableRow>
               <TableCell>No.</TableCell>
-              <TableCell>UserName</TableCell>
+              <TableCell>Username</TableCell>
               <TableCell>Address</TableCell>
               <TableCell>Phone</TableCell>
               <TableCell>Date</TableCell>
               <TableCell>Waste Type</TableCell>
               <TableCell>Status</TableCell>
+
             </TableRow>
           </TableHead>
           <TableBody>
@@ -126,7 +197,7 @@ function AdminApprovals() {
                 <TableCell>{req.date}</TableCell>
                 <TableCell>{req.wasteType}</TableCell>
                 <TableCell>
-                  <button onClick={() => handleOpen(req.address, req.wasteType)} className="bg-orange-400 text-white px-3 py-1 rounded hover:bg-orange-500">
+                  <button type="button" onClick={() => handleOpen(req._id, req.address, req.wasteType)} className="bg-orange-400 text-white px-3 py-1 rounded hover:bg-orange-500">
                     {req.status}
                   </button>
                 </TableCell>
@@ -145,6 +216,7 @@ function AdminApprovals() {
         )}
       </Stack>
       <AdminFooter />
+      <ToastContainer />
     </div>
   )
 }

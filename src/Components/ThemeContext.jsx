@@ -1,4 +1,3 @@
-// src/Components/ThemeContext.js
 import React, { createContext, useContext, useState, useEffect } from 'react';
 
 const ThemeContext = createContext();
@@ -6,7 +5,6 @@ const ThemeContext = createContext();
 export const ThemeProvider = ({ children }) => {
   const [theme, setTheme] = useState('light');
 
-  // Save theme to localStorage
   useEffect(() => {
     const storedTheme = localStorage.getItem('app-theme');
     if (storedTheme) {

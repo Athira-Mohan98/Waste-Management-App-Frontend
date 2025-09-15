@@ -13,6 +13,7 @@ function Contact() {
     const [city, setcity] = useState("")
     const [subject, setsubject] = useState("")
     const [message, setmessage] = useState("")
+    const [age, setage] = useState("")
 
     const handleSubmit = async () => {
         if (!name || !email || !phone || !city || !subject || !message) {
@@ -40,6 +41,7 @@ function Contact() {
                 city,
                 subject,
                 message,
+                age 
             };
 
             const result = await ContactAPI(reqBody, reqheaders)
@@ -48,7 +50,7 @@ function Contact() {
 
             if (result.status === 200) {
                 Swal.fire({
-                    text: 'Pickup scheduled successfully!',
+                    text: 'Thank you for contacting us, We will surely look into this!',
                     icon: 'success',
                     confirmButtonColor: '#1f3b15ff',
                     confirmButtonText: 'OK'
@@ -115,14 +117,19 @@ function Contact() {
                                 <option value="Suggestion">Suggestion</option>
                                 <option value="Report an Issue">Report an Issue</option>
                                 <option value="Join as collection agent">Join as collection agent</option>
-                                <option value="Other">Other</option>
-
                             </select>
+                            {subject === "Join as collection agent" && (
+                                <div>
+                                    <label className="block text-green-800 font-semibold mb-1 py-3">Age</label>
+                                    <input type="number" value={age} onChange={(e) => setage(e.target.value)} placeholder="Enter your age"
+                                        className="w-full px-4 py-2 rounded-lg border border-green-300 bg-green-100 text-green-900 focus:outline-none focus:ring-2 focus:ring-green-500 transition" required/>
+                                </div>
+                            )}
                         </div>
 
                         {/* Message */}
                         <div>
-                            <label className="block text-green-800 font-semibold mb-1">Message</label>
+                            <label className="block text-green-800 font-semibold mb-1 py-2">Message</label>
                             <textarea value={message} onChange={(e) => setmessage(e.target.value)} placeholder="Enter your message" rows="4" className="w-full px-4 py-2 rounded-lg border border-green-300 bg-green-100 text-green-900 focus:outline-none focus:ring-2 focus:ring-green-500 transition"></textarea>
                         </div>
 

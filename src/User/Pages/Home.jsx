@@ -21,7 +21,7 @@ function Home() {
               Discover how EcoGuardian is revolutionizing waste management through innovative and sustainable practices for a cleaner future.
             </p>
             <Link to="/schedule">
-              <Button variant="contained" sx={{ backgroundColor: '#2e7d32' }} className='mt-8'>
+              <Button variant="contained" sx={{ backgroundColor: '#2e7d32' }} className='mt-8 '>
                 Schedule your pick up Now!
               </Button>
             </Link>
@@ -140,8 +140,6 @@ function Home() {
         </div>
       </section>
 
-
-      {/* Call to Action */}
       <section className="flex justify-center py-5">
         <div className="bg-green-700 text-white text-center px-5 py-3 rounded-xl shadow-lg max-w-xl w-full">
           <h2 className="text-2xl font-bold mb-4">Be Part of the Solution</h2>
@@ -245,22 +243,6 @@ function Home() {
           </div>
         </div>
 
-
-        {/* Call to Action */}
-        <div className="text-center mt-10">
-          <Link to={'/recycle'}>
-            <Button
-              variant="contained"
-              sx={{
-                backgroundColor: '#2e7d32',
-                fontWeight: 'bold',
-                '&:hover': { backgroundColor: '#276c2e' },
-              }}
-            >
-              Learn more recycle tips
-            </Button></Link>
-
-        </div>
       </section>
 
 

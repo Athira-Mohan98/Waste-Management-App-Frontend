@@ -14,12 +14,11 @@ function Footer() {
     "Don’t wait for change. Be the reason nature breathes better today.",
   ];
 
-  const [quote] = useState(
-    () => quotes[Math.floor(Math.random() * quotes.length)]
-  );
+  const [quote] = useState(() => quotes[Math.floor(Math.random() * quotes.length)]
+  )
 
   return (
-    <footer className="bg-[#15803d] text-[#ffffff]">
+    <footer className="bg-green-800 text-white">
      
       <div className="text-center italic text-xl py-6 px-4 border-b border-green-500 ">
         {quote}
@@ -33,7 +32,7 @@ function Footer() {
           </p>
         </div>
 
-        <div>
+        <div className="px-20">
           <h4 className="text-xl font-semibold mb-4">Our Services</h4>
           <ul className="space-y-2 text-md">
             <li>Waste Pickup Scheduling</li>
@@ -43,7 +42,7 @@ function Footer() {
           </ul>
         </div>
 
-        <div>
+        <div className="px-5">
           <h4 className="text-xl font-semibold mb-4">Contact Us</h4>
           <p className="text-md">Email: <a href="mailto:ecoguardian@gmail.com" className="hover:text-lime-300">ecoguardian@gmail.com</a></p>
           <div className="flex gap-4 mt-4 text-2xl">

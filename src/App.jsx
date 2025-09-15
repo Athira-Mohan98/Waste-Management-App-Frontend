@@ -22,7 +22,12 @@ import PaymentSuccess from './User/Pages/PaymentSuccess'
 import PaymentFailure from './User/Pages/PaymentFailure'
 import Settings from './User/Pages/Settings'
 import { ThemeProvider } from "./Components/ThemeContext";
-import Header from './User/Components/Header'
+import AdminSettings from './Admin/Pages/AdminSettings'
+import AgentSettings from './CollectionAgent/Pages/AgentSettings'
+import AgentHistory from './CollectionAgent/Pages/AgentHistory'
+import Notifications from './User/Pages/Notifications'
+import AgentNotification from './CollectionAgent/Pages/AgentNotification'
+import Feedback from './User/Pages/Feedback'
 
 
 function App() {
@@ -33,37 +38,43 @@ function App() {
       setisLoading(true)
     }, 6000)
   }, [])
-   
+
 
   return (
-     <ThemeProvider>
-      <div className="App">    
-    <>
-    
- <Routes>
-        <Route path='/' element={isLoading ? <Home /> : <Preloader />} />
-        <Route path='/recycle' element={<Recycle />} />
-        <Route path='/contact' element={<Contact />} />
-        <Route path='/schedule' element={<Schedule />} />
-        <Route path='/request' element={<ViewRequests />} />
-        <Route path='/auth' element={<Auth />} />
-        <Route path='/store' element={<Store />} />
-        <Route path='/settings' element={<Settings />} />
-        <Route path='/payment-success' element={<PaymentSuccess />} />
-        <Route path='/payment-failure' element={<PaymentFailure />} />
+    <ThemeProvider>
+      <div className="App">
+        <>
 
-        <Route path='/admin-home' element={<AdminHome />} />
-        <Route path='/admin-agents' element={<AdminAgents />} />
-        <Route path='/admin-approval' element={<AdminApprovals />} />
-        <Route path='/admin-requests' element={<AdminRequests />} />
+          <Routes>
+            <Route path='/' element={isLoading ? <Home /> : <Preloader />} />
+            <Route path='/recycle' element={<Recycle />} />
+            <Route path='/contact' element={<Contact />} />
+            <Route path='/schedule' element={<Schedule />} />
+            <Route path='/request' element={<ViewRequests />} />
+            <Route path='/auth' element={<Auth />} />
+            <Route path='/store' element={<Store />} />
+            <Route path='/settings' element={<Settings />} />
+            <Route path='/payment-success' element={<PaymentSuccess />} />
+            <Route path='/payment-failure' element={<PaymentFailure />} />
+            <Route path='/notifications' element={<Notifications />} />
+            <Route path='/feedback' element={<Feedback />} />
 
-        <Route path='/agent-home' element={<AgentHome />} />
-        <Route path='/agent-dashboard' element={<Dashboard />} />
-        <Route path='/agent-pickup' element={<Pickups />} />
-        <Route path='/*' element={<Pagenotfound />} />
-      </Routes>
-    </>
-     </div>
+            <Route path='/admin-home' element={<AdminHome />} />
+            <Route path='/admin-agents' element={<AdminAgents />} />
+            <Route path='/admin-approval' element={<AdminApprovals />} />
+            <Route path='/admin-requests' element={<AdminRequests />} />
+            <Route path='/admin-settings' element={<AdminSettings />} />
+
+            <Route path='/agent-home' element={<AgentHome />} />
+            <Route path='/agent-dashboard' element={<Dashboard />} />
+            <Route path='/agent-pickup' element={<Pickups />} />
+            <Route path='/agent-settings' element={<AgentSettings />} />
+            <Route path='/agent-history' element={<AgentHistory />} />
+            <Route path='/agent-notification' element={<AgentNotification />} />
+            <Route path='/*' element={<Pagenotfound />} />
+          </Routes>
+        </>
+      </div>
     </ThemeProvider>
   )
 }

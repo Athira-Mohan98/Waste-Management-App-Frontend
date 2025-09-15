@@ -6,25 +6,38 @@ import Pagination from '@mui/material/Pagination';
 import Stack from '@mui/material/Stack';
 import { DeleteRequestAPI, getAllPickupsAPI } from '../../Services/allAPIs';
 import { toast } from 'react-toastify';
-
+import { Link } from 'react-router-dom';
+import { MdOutlineFeedback } from "react-icons/md";
+import { useNavigate } from 'react-router-dom';
 
 function ViewRequests() {
   const [requests, setRequests] = useState([])
   const [page, setPage] = useState(1);
   const limit = 9;
 
+  const navigate = useNavigate();
+
   const [address, setaddress] = useState("")
   const [date, setdate] = useState("")
   const [wasteType, setwasteType] = useState("")
   const [status, setstatus] = useState("")
 
+  const resetFields = () => {
+    setaddress("")
+    setdate("")
+    setwasteType("")
+    setstatus("")
+  }
+
+  //pagination
   const handleChange = (event, value) => {
     setPage(value)
   }
-
-  const totalPages = Math.ceil(requests.length / limit);
+const totalPages = Math.ceil(requests.length / limit);
   const Pages = requests.slice((page - 1) * limit, page * limit);
 
+
+  //get - for getting all requests
   const getAllpickups = async () => {
     try {
       const token = sessionStorage.getItem('token');
@@ -43,41 +56,45 @@ function ViewRequests() {
     }
   }
 
-  useEffect(() => {
-    getAllpickups();
-  }, [])
 
 
+  //to delete all requests
   const handleDelete = async (id) => {
     try {
-      const token = sessionStorage.getItem('token');
+      const token = sessionStorage.getItem('token')
 
       const reqheaders = {
         headers: {
           Authorization: `Bearer ${token}`
         }
-      };
+      }
 
-      const result = await DeleteRequestAPI(id, reqheaders);
+      const result = await DeleteRequestAPI(id, reqheaders)
       if (result.status === 200) {
-        toast.success("Pickup deleted successfully");
+        toast.success("Pickup deleted successfully")
+        getAllpickups()
+        resetFields()
 
-        // Reset fields
-        setaddress("");
-        setdate("");
-        setwasteType("");
-        setstatus("");
       }
     } catch (error) {
       toast.error("Error deleting pickup");
     }
   }
+  useEffect(() => {
+    getAllpickups();
+  }, [])
 
 
 
   return (
     <div>
       <Header />
+      <div className='flex justify-end'>
+        <Link to={'/feedback'}>
+         <button className='rounded border shadow bg-green-300 border-white px-2 py-2 text-white me-3 mt-2' title="send your feedback"><MdOutlineFeedback/></button>
+        </Link>
+       
+      </div>
       <div className="p-6 min-h-screen">
         <h2 className="text-3xl font-bold text-center mb-8 text-green-700">All Pickup Requests</h2>
 
@@ -92,7 +109,7 @@ function ViewRequests() {
               <p className="text-gray-600"><span className="font-semibold">Waste Type:</span> {req.wasteType}</p>
 
               <div className="mt-4">
-                <span className={`inline-block text-sm font-medium px-3 py-1 rounded-full ${req.status === 'Completed' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'
+                <span className={`inline-block text-sm font-medium px-3 py-1 rounded-full ${req.status === 'completed' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'
                   }`}>
                   {req.status}
                 </span>

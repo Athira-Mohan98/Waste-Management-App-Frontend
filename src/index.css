@@ -49,3 +49,7 @@ padding-top: 5px;}
   margin-left: 1rem;
   color: inherit; 
 }
+.highlight {
+  border: 2px solid orange;
+  background-color: rgb(255, 243, 205);
+}

@@ -1,22 +1,23 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Swal from 'sweetalert2';
 import Header from '../../User/Components/Header';
 import Footer from '../../User/Components/Footer';
 import { PickupAPI } from '../../Services/allAPIs';
 import { useNavigate } from 'react-router-dom';
 
+
 function Schedule() {
-    const [name, setName] = useState('')
+    const [name, setName] = useState('')    
     const [phone, setPhone] = useState('')
     const [address, setAddress] = useState('')
     const [wasteType, setWasteType] = useState('')
     const [date, setDate] = useState('')
     const [time, setTime] = useState('')
 
-const navigate = useNavigate();
+    const navigate = useNavigate();
 
     const handleSubmit = async () => {
-        if (!name || !phone || !address || !wasteType || !date || !time) {
+        if (!name || !phone || !address || !wasteType || !date || !time ) {
             Swal.fire({
                 title: 'All fields required',
                 text: 'Please fill out all the fields before submitting ❗',
@@ -24,7 +25,7 @@ const navigate = useNavigate();
                 confirmButtonColor: '#d33',
                 confirmButtonText: 'OK'
             });
-         
+
         }
 
         try {
@@ -33,7 +34,7 @@ const navigate = useNavigate();
                 headers: {
                     Authorization: `Bearer ${token}`
                 }
-            }; 
+            };
 
             const reqBody = {
                 username: name,
@@ -43,10 +44,10 @@ const navigate = useNavigate();
                 date,
                 timeSlot: time
             };
-    
-            const result = await PickupAPI(reqBody,reqheaders)
+
+            const result = await PickupAPI(reqBody, reqheaders)
             console.log(result);
-            
+
 
             if (result.status === 200) {
                 Swal.fire({
@@ -54,7 +55,7 @@ const navigate = useNavigate();
                     icon: 'success',
                     confirmButtonColor: '#1f3b15ff',
                     confirmButtonText: 'OK'
-                }); 
+                });
 
                 // Clear form fields
                 setName('');
@@ -63,9 +64,9 @@ const navigate = useNavigate();
                 setWasteType('');
                 setDate('');
                 setTime('');
-                
-                  navigate('/')
-            } 
+
+                navigate('/feedback')
+            }
         } catch (error) {
             console.log(error);
             Swal.fire({
@@ -77,6 +78,13 @@ const navigate = useNavigate();
             });
         }
     };
+
+    const todaydate = new Date().toISOString().slice(0, 10);
+    const currentTime = new Date().getHours();
+    useEffect(() => {
+  setDate(todaydate)
+}, [])
+
     return (
         <div>
             <Header />
@@ -112,22 +120,21 @@ const navigate = useNavigate();
                             <option value="Plastic Waste">Plastic Waste – wrappers, bottles, bags</option>
                             <option value="Battery Waste">Battery Waste – phone or toy batteries</option>
                             <option value="Construction Waste">Construction Waste – bricks, cement, wood</option>
-                             <option value="Other Waste">If others, please specify</option>
+                            <option value="Other Waste">Others</option>
                         </select>
                     </div>
-
                     <div>
                         <label className="block font-semibold text-gray-700  mt-4">Preferred Date<span className='text-red-500'>*</span></label>
-                        <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="w-full border rounded px-3 py-2 bg-green-100 text-gray-700" required />
+                        <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="w-full border rounded px-3 py-2 bg-green-100 text-gray-700" required min={todaydate} />
                     </div>
 
                     <div>
                         <label className="block font-semibold mt-4 text-gray-700">Preferred Time Slot<span className='text-red-500'>*</span></label>
                         <select value={time} onChange={(e) => setTime(e.target.value)} className="w-full border rounded px-3 py-2 bg-green-100 text-gray-700">
                             <option value="">Select your preferred time </option>
-                            <option value="8am - 10am">8am - 10am</option>
-                            <option value="10am - 12pm">10am - 12pm</option>
-                            <option value="2pm - 4pm">2pm - 4pm</option>
+                            <option value="8am - 10am" disabled={date === todaydate && currentTime >= 7}>8am - 10am</option>
+                            <option value="10am - 12pm" disabled={date === todaydate && currentTime >= 9}>10am - 12pm</option>
+                            <option value="2pm - 4pm" disabled={date === todaydate && currentTime >= 13}>2pm - 4pm</option>
                         </select>
                     </div>
 

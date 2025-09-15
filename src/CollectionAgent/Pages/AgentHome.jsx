@@ -11,7 +11,7 @@ function AgentHome() {
   <AgentHeader/>
 
       {/* Welcome  */}
-      <div className="bg-white text-center py-4 mt-5 mx-4 rounded-xl">
+      <div className=" text-center py-4 mt-5 mx-4 rounded-xl">
         <h1 className='text-green-700 text-2xl font-semibold'>
           Welcome, Agent – Here’s your summary for today!
         </h1>
